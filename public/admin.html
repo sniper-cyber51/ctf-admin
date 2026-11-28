@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERGUARD // Admin CTF — Tableau de Bord</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: rgba(15, 23, 42, 0.88);
+            --cyber-blue: #00e5ff;
+            --cyber-neon: #00ff9d;
+            --cyber-pink: #ff0055;
+            --cyber-yellow: #ffb703;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --font-mono: 'Fira Code', monospace;
+            --font-title: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 25%, rgba(0, 255, 157, 0.06), transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(0, 229, 255, 0.06), transparent 40%);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 18px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 18px 24px;
+            background: rgba(10, 14, 23, 0.92);
+            border: 1px solid rgba(0, 255, 157, 0.25);
+            border-radius: 8px;
+            box-shadow: 0 0 25px rgba(0, 255, 157, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-title);
+            font-size: 1.3rem;
+            color: var(--cyber-neon);
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+
+        .header-info {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .live-dot {
+            width: 10px; height: 10px;
+            background: var(--cyber-neon);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--cyber-neon);
+            animation: pulse 1.5s infinite;
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 180px;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 8px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .stat-card .stat-number {
+            font-family: var(--font-title);
+            font-size: 2rem;
+            color: var(--cyber-neon);
+        }
+
+        .stat-card .stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .column {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 10px;
+            padding: 18px;
+            min-height: 350px;
+            transition: border-color 0.3s;
+        }
+
+        .column:hover {
+            border-color: var(--cyber-blue);
+        }
+
+        .column-header {
+            text-align: center;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid var(--cyber-blue);
+        }
+
+        .column-header h2 {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            color: var(--cyber-blue);
+            letter-spacing: 1px;
+        }
+
+        .column-header .step-count {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .players-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .player-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 90px;
+            padding: 10px 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            transition: all 0.25s;
+        }
+
+        .player-card:hover {
+            border-color: var(--cyber-neon);
+            box-shadow: 0 0 12px rgba(0, 255, 157, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .avatar {
+            width: 55px; height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--cyber-blue);
+            background: #1a1a2e;
+        }
+
+        .pseudo {
+            margin-top: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--cyber-neon);
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .ip-tag {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .log-section {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .log-section h3 {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            color: var(--cyber-yellow);
+            margin-bottom: 12px;
+        }
+
+        .log-list {
+            max-height: 220px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.8;
+        }
+
+        .log-list::-webkit-scrollbar { width: 6px; }
+        .log-list::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); border-radius: 3px; }
+
+        .log-entry {
+            padding: 4px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .log-entry .log-time { color: var(--text-muted); }
+        .log-entry .log-pseudo { color: var(--cyber-neon); font-weight: 700; }
+        .log-entry .log-step { color: var(--cyber-blue); }
+
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        .empty-col {
+            text-align: center;
+            padding: 30px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #475569;
+            border: 1px dashed rgba(255,255,255,0.1);
+            border-radius: 6px;
+        }
+
+        .error-banner {
+            background: rgba(255, 0, 85, 0.12);
+            border: 1px solid var(--cyber-pink);
+            color: var(--cyber-pink);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 12px 18px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🛡️ CYBERGUARD // ADMIN CTF</div>
+            <div class="header-info">
+                <span><span class="live-dot"></span> LIVE</span>
+                <span id="last-sync" style="color: var(--text-muted);">Synchronisation...</span>
+            </div>
+        </header>
+
+        <div id="error-banner" class="error-banner"></div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-total">0</div>
+                <div class="stat-label">Joueurs détectés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-finished" style="color: var(--cyber-yellow);">0</div>
+                <div class="stat-label">Ont terminé (étape 5)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-active" style="color: var(--cyber-blue);">0</div>
+                <div class="stat-label">En cours</div>
+            </div>
+        </div>
+
+        <div class="board" id="board">
+            <!-- Les colonnes sont générées dynamiquement -->
+        </div>
+
+        <div class="log-section">
+            <h3>📋 Journal d'activité</h3>
+            <div class="log-list" id="log-list">
+                <div class="log-entry"><span class="log-time">[--:--:--]</span> En attente de données...</div>
+            </div>
+        </div>
+
+        <footer>
+            CYBERGUARD LABS &copy; 2026 // Panneau d'administration CTF — Données via proxy sécurisé.
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURATION
+        // ============================================================
+        const TOTAL_STEPS = 5;  // Nombre total d'étapes/sites CTF
+
+        // ANNUAIRE DES JOUEURS — associez chaque IP connue à un pseudo et un avatar
+        const PLAYERS_DB = {
+            "192.168.1.10":  { pseudo: "Neo",        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Neo" },
+            "192.168.1.11":  { pseudo: "Trinity",    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Trinity" },
+            "192.168.1.12":  { pseudo: "Morpheus",   avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Morpheus" },
+            "192.168.1.13":  { pseudo: "Cypher",     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Cypher" },
+            "192.168.1.14":  { pseudo: "Oracle",     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Oracle" },
+            // ➡️ Ajoutez vos joueurs ici avec leur IP réelle
+        };
+
+        // ============================================================
+        // LOGIQUE
+        // ============================================================
+        const logEntries = [];
+
+        function buildBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                const col = document.createElement('div');
+                col.className = 'column';
+                col.innerHTML = `
+                    <div class="column-header">
+                        <h2>ÉTAPE ${i}</h2>
+                        <div class="step-count">Site CTF-${String(i).padStart(2,'0')}</div>
+                    </div>
+                    <div class="players-grid" id="step-${i}"></div>
+                `;
+                board.appendChild(col);
+            }
+        }
+
+        function getProfile(ip) {
+            return PLAYERS_DB[ip] || {
+                pseudo: ip,
+                avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(ip)}`
+            };
+        }
+
+        function renderBoard(progress) {
+            // progress = { ip: maxStep, ... }
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                const container = document.getElementById(`step-${i}`);
+                container.innerHTML = '';
+            }
+
+            let totalPlayers = 0;
+            let finishedPlayers = 0;
+
+            for (const [ip, step] of Object.entries(progress)) {
+                totalPlayers++;
+                if (step >= TOTAL_STEPS) finishedPlayers++;
+
+                const container = document.getElementById(`step-${step}`);
+                if (!container) continue;
+
+                const profile = getProfile(ip);
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <img src="${profile.avatar}" class="avatar" alt="${profile.pseudo}">
+                    <span class="pseudo">${profile.pseudo}</span>
+                    <span class="ip-tag">${ip}</span>
+                `;
+                container.appendChild(card);
+            }
+
+            // Stats
+            document.getElementById('stat-total').textContent = totalPlayers;
+            document.getElementById('stat-finished').textContent = finishedPlayers;
+            document.getElementById('stat-active').textContent = totalPlayers - finishedPlayers;
+
+            // Colonnes vides
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                const container = document.getElementById(`step-${i}`);
+                if (container.children.length === 0) {
+                    container.innerHTML = '<div class="empty-col">Aucun joueur</div>';
+                }
+            }
+        }
+
+        function addLogEntry(ip, step, time) {
+            const profile = getProfile(ip);
+            logEntries.unshift({ pseudo: profile.pseudo, ip, step, time });
+            if (logEntries.length > 50) logEntries.pop();
+
+            const logList = document.getElementById('log-list');
+            logList.innerHTML = logEntries.map(e => `
+                <div class="log-entry">
+                    <span class="log-time">[${e.time}]</span>
+                    <span class="log-pseudo">${e.pseudo}</span>
+                    (<span style="color:#64748b">${e.ip}</span>)
+                    → <span class="log-step">Étape ${e.step}</span>
+                </div>
+            `).join('');
+        }
+
+        async function syncFromProxy() {
+            const errorBanner = document.getElementById('error-banner');
+            try {
+                const res = await fetch('/api/updates');
+                const data = await res.json();
+
+                if (!data.ok) {
+                    errorBanner.textContent = '⚠️ Réponse Telegram invalide.';
+                    errorBanner.style.display = 'block';
+                    return;
+                }
+
+                errorBanner.style.display = 'none';
+
+                const progress = {};
+                const seen = new Set();
+
+                data.result.forEach(update => {
+                    const text = update.message?.text || '';
+                    if (text.startsWith('TRACK|')) {
+                        const parts = text.split('|');
+                        const ip = parts[1];
+                        const step = parseInt(parts[2]);
+                        if (ip && !isNaN(step)) {
+                            if (!progress[ip] || step > progress[ip]) {
+                                progress[ip] = step;
+                            }
+                            const key = `${ip}-${step}`;
+                            if (!seen.has(key)) {
+                                seen.add(key);
+                                const date = update.message?.date;
+                                const time = date
+                                    ? new Date(date * 1000).toLocaleTimeString('fr-FR')
+                                    : '--:--';
+                                addLogEntry(ip, step, time);
+                            }
+                        }
+                    }
+                });
+
+                renderBoard(progress);
+
+                document.getElementById('last-sync').textContent =
+                    'Dernière synchro : ' + new Date().toLocaleTimeString('fr-FR');
+
+            } catch (err) {
+                console.error('Erreur Proxy:', err);
+                errorBanner.textContent = '❌ Impossible de contacter le proxy. Vérifiez que le serveur tourne.';
+                errorBanner.style.display = 'block';
+            }
+        }
+
+        // Init
+        buildBoard();
+        syncFromProxy();
+        setInterval(syncFromProxy, 4000);
+    </script>
+</body>
+</html>
